@@ -1,0 +1,244 @@
+/*
+ブラウザで全部処理してるからコード丸ごとコピペできるけど、
+パクったりしたら、おこおこぷんぷんまるだよ！！！
+*/
+
+/* 1-画面幅681〜1280px */
+@media (min-width: 681px) and (max-width: 1280px) {
+    footer { padding-inline: 182px; }
+}
+
+@media (min-width: 681px) and (max-width: 940px) {
+    footer { padding-inline: 145px; }
+    #open_ranking { left: 12px; padding-inline: 12px; font-size: 12px; gap: 6px; }
+    #language { right: 12px; }
+    #language button { width: 54px; }
+    #options { gap: 6px; }
+    #mode button, .tabs button { width: 62px; font-size: 12px; }
+    #unit_box { width: 137px; }
+    #measure, #note { max-width: calc(94vw - 445px); }
+    #base_box, #unit_box { padding: 0 9px; gap: 7px; font-size: 11px; }
+    #base, #unit_code { font-size: 13px; }
+    #brand { gap: 7px; }
+    #brand > svg { width: 30px; }
+    h1 { font-size: 20px; }
+    #subtitle { font-size: 11px; }
+    html:lang(en) #unit_box { width: 149px; gap: 5px; padding: 0 6px; }
+    html:lang(en) #brand > svg { height: 29px; align-self: flex-start; }
+    html:lang(en) #subtitle { margin-left: -36px; }
+    #panel { gap: 9px; padding-inline: 10px; }
+    #calendar { font-size: 14px; gap: 4px; }
+    #zoom { gap: 2px; padding-left: 6px; min-width: 125px; }
+}
+
+/* 2-詳細とランキング */
+@media (max-width: 680px), (max-height: 540px) {
+    #period { margin-top: 8px; font-size: 11px; }
+    #period button { min-height: 25px; }
+    #info:not(.pair) #delta { font-size: 14px; }
+    #info, #ranking { padding: 10px 15px 12px; border-radius: 17px; }
+    #name, #rank_head { gap: 6px; }
+    #currency_title, #rank_title { font-size: 15px; }
+    #currency, #date, #detail, #per, #rank_date, #rank_meta { font-size: 11px; }
+    #quote, #per { margin-top: 1px; }
+    #value { font-size: 29px; }
+    #info.pair #value { font-size: 24px; }
+    #info.pair #value.small { font-size: 19px; }
+    #compare { font-size: 10px; }
+    #delta { font-size: 12px; }
+    #extremes { padding-top: 7px; margin-top: 7px; font-size: 11px; }
+    #extremes b { font-size: 14px; }
+    #extremes div { gap: 2px 6px; }
+    #extremes div + div { padding-left: 10px; }
+    #caption { font-size: 11px; }
+    #plot {
+        height: 128px;
+        column-gap: 8px;
+        padding: 14px 14px 24px 0;
+        font-size: 11px;
+    }
+    #extremes small { font-size: 11px; }
+    #rank_meta { margin: 1px 0 7px; }
+    #rank_tools { margin-bottom: 5px; }
+}
+
+/* 3-画面幅680px以下 */
+@media (max-width: 680px) {
+    header { padding: 20px 18px 106px; }
+    #brand { gap: 8px; }
+    #brand > svg { width: 29px; height: 29px; align-self: flex-start; flex-shrink: 0; }
+    h1 { font-size: 20px; }
+    #subtitle { margin: 8px 0 0 -36px; font-size: 11px; }
+    #brand, #measure, #note, #guidekey { max-width: calc(100vw - 178px); }
+    #measure, #note { font-size: 11px; }
+    #options { top: 17px; right: 15px; flex-direction: column; gap: 6px; }
+    .tabs { height: 46px; padding: 3px; gap: 2px; border-radius: 14px; }
+    #mode { height: 39px; }
+    #mode button, .tabs button { width: 61px; font-size: 12px; border-radius: 11px; }
+    #basket span { font-size: 9px; }
+    #base_box, #unit_box { height: 37px; padding: 0; gap: 7px; font-size: 11px; border-radius: 12px; }
+    #unit_box { width: auto; }
+    #language { right: 14px; }
+    #open_ranking { left: 14px; border-radius: 14px; padding-inline: 14px; }
+    #language, #open_ranking { bottom: calc(max(21px, env(safe-area-inset-bottom)) + 104px); height: 40px; font-size: 12px; }
+    #language button { width: 61px; }
+    html:lang(en) h1 { font-size: 18px; }
+    html:lang(en) #unit_box { width: auto; gap: 4px; font-size: 10px; }
+    html:lang(en) #subtitle { font-size: 10.5px; }
+    #base, #unit_code { font-size: 13px; }
+    #base { height: 35px; }
+    #views { margin-top: 7px; flex-direction: column; gap: 5px; align-items: flex-start; }
+    #guidekey {
+        margin-top: 4px;
+        font-size: 10.5px;
+        flex-wrap: wrap;
+        column-gap: 5px;
+        row-gap: 0;
+    }
+    #guidekey i { margin-inline: 0; }
+    #jump_box { height: 31px; border-radius: 10px; }
+    #jump { font-size: 11.5px; width: 97px; height: 27px; }
+    html:lang(en) #jump { width: 105px; }
+    footer { padding: 70px 14px max(21px, env(safe-area-inset-bottom)); }
+    #panel { padding: 6px 9px 10px; flex-wrap: wrap; gap: 2px 0; justify-content: space-between; }
+    #calendar { gap: 4px; font-size: 14px; }
+    #panel button { width: 30px; }
+    #panel #time { order: 2; flex: 1 1 100%; margin: 0 10px; }
+    #zoom { width: 42%; min-width: 90px; height: 24px; padding-left: 4px; gap: 4px; }
+}
+
+@media (max-width: 400px) {
+    #guidekey { display: grid; gap: 1px; }
+    #guidekey i { display: none; }
+}
+
+@media (max-width: 360px) {
+    #brand, #measure, #note, #guidekey { max-width: calc(100vw - 154px); }
+    #views { margin-top: 4px; }
+    header { padding-left: 12px; }
+    #options { right: 10px; }
+    #mode button, .tabs button { width: 56px; }
+    #panel { padding: 5px; }
+    #calendar { gap: 2px; }
+    #zoom { width: 38%; }
+    html:lang(en) h1 { font-size: 16px; }
+    html:lang(en) #unit_box { gap: 2px; }
+    html:lang(en) #subtitle { font-size: 10px; }
+    #language, #open_ranking { bottom: calc(max(21px, env(safe-area-inset-bottom)) + 98px); }
+    #language button { width: 56px; }
+}
+
+/* 4-高さが限られる場合の配置 */
+@media (max-height: 480px) {
+    #views { margin-top: 4px; flex-direction: row; gap: 5px; align-items: center; }
+    #jump { font-size: 11px; height: 24px; min-width: 33px; padding-inline: 5px; width: 85px; padding-right: 15px; }
+    #jump_box { height: 32px; }
+    #guidekey { font-size: 10.5px; margin-top: 1px; }
+    header { padding-top: 12px; padding-bottom: 35px; }
+    #options { top: 10px; }
+    footer { padding-top: 28px; padding-bottom: 8px; }
+    #info { padding-block: 7px; }
+    #rank_meta { font-size: 10px; margin-bottom: 3px; }
+    #rank_head, #rank_meta, #rank_tools { flex-shrink: 0; }
+    #rank_list button { min-height: 37px; }
+    #measure, #note:not(:empty) { margin-top: 1px; line-height: 1.25; }
+    #restore, #locate { margin-top: 3px; padding: 3px 9px; }
+    #language, #open_ranking { bottom: 20px; }
+    #loading { padding-block: 8px; }
+}
+
+/* 地域の選択欄を比較期間の横に置く */
+@media (max-height: 480px) and (min-width: 790px) {
+    #guidekey, #guidekey:not([hidden]) + #views { display: inline-flex; vertical-align: middle; }
+    #guidekey:not([hidden]) + #views { margin: 0 0 0 10px; }
+}
+
+@media (max-height: 480px) and (min-width: 681px) and (max-width: 1100px) {
+    #guidekey { display: inline-grid; gap: 1px; }
+    #guidekey i { display: none; }
+}
+
+@media (max-height: 480px) and (max-width: 680px) {
+    #jump_box { display: none; }
+    header { padding-left: 12px; }
+    #options { right: 10px; gap: 5px; }
+    #mode button, .tabs button { width: 53px; font-size: 11px; }
+    .tabs, #mode, #unit_box, #base_box { height: 39px; }
+    #base_box, #unit_box { width: 116px; font-size: 10px; }
+    #language, #open_ranking { bottom: 68px; height: 37px; }
+    #language button { width: 56px; }
+    html:lang(en) #unit_box { width: 126px; }
+    #panel { flex-wrap: nowrap; gap: 8px; min-height: 50px; padding: 5px 7px; }
+    #panel #time { order: 0; flex: 1; }
+    #zoom { width: 26%; }
+}
+
+@media (max-height: 480px) and (min-width: 430px) and (max-width: 680px) {
+    #options { flex-direction: row; flex-wrap: wrap; max-width: calc(100vw - 195px); justify-content: flex-end; }
+}
+
+@media (max-height: 359px), (max-width: 420px) and (max-height: 640px) {
+    #info, #ranking { padding: 6px 12px; }
+}
+
+@media (max-width: 420px) and (max-height: 640px) {
+    #options { top: 10px; gap: 4px; }
+    #mode, #basket, #base_box, #unit_box { height: 36px; }
+}
+
+@media (min-width: 640px) and (max-width: 1080px) {
+    #info { width: calc(50vw - 48px); padding-inline: 16px; }
+}
+
+@media (max-height: 480px) and (min-width: 480px) and (max-width: 680px) {
+    #info, #ranking { width: min(320px, 100vw - 205px); }
+    #open_ranking { width: 40px; padding: 0; }
+    #open_ranking span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    #language, #open_ranking { bottom: 17px; }
+    #language button { width: 49px; font-size: 11px; }
+    footer { padding-inline: 63px 133px; }
+    #panel { gap: 4px; padding-inline: 3px; }
+    #panel button { width: 24px; }
+    #panel #time { margin-inline: 3px; }
+    #calendar { font-size: 12px; gap: 2px; }
+    #zoom { min-width: 85px; gap: 1px; }
+}
+
+/* 5-詳細の高さ調整 */
+#info.compact {
+    padding-block: 6px;
+}
+#info.compact #name {
+    position: sticky;
+    z-index: 1;
+    top: -6px;
+    background: #f8fafafb;
+}
+#info.compact #caption { font-size: 11px; margin-top: 7px; }
+#info.compact #plot { height: 122px; min-height: 84px; padding-block: 12px 22px; font-size: 11px; }
+#info.compact #extremes small { font-size: 11px; }
+#info.compact #extremes { padding-top: 3px; margin-top: 4px; line-height: 1.25; }
+#info.compact #value { font-size: 24px; }
+#info.compact #value.small { font-size: 18px; }
+#info.compact #quote, #info.compact #per { margin-top: 0; }
+#info.compact #period { margin-top: 4px; padding: 2px; }
+#info.compact #period button { min-height: 22px; }
+#info.compact #compare { line-height: 1.25; }
+
+/* 高さに余裕がないときはグラフの余白を縮める */
+#info.short #caption { margin-top: 3px; line-height: 1.2; }
+#info.short #plot { min-height: 66px; padding-block: 8px 19px; }
+#info.short #x_axis span::before { margin-bottom: 4px; }
+#info.short #per { line-height: 1.15; }
+#info.short .close { height: 24px; }
+#info.short:not(.pair) #value { font-size: 21px; }
+#info.short:not(.pair) #delta { display: inline; margin-left: 6px; }
+#info.short.pair #value { font-size: 18px; }
+#info.short.pair #currency { font-size: 10px; }
+#info.short.pair #compare { font-size: 9.5px; }
+#info.short.pair #delta { font-size: 11px; }
+
+@media (prefers-reduced-motion: reduce) {
+    #info, #ranking { animation: none; }
+    .tabs button { transition: none; }
+}

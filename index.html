@@ -1,0 +1,275 @@
+<!--
+ブラウザで全部処理してるからコード丸ごとコピペできるけど、
+パクったりしたら、おこおこぷんぷんまるだよ！！！
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-ja="世界の為替" data-en="World Exchange Rates">World Exchange Rates</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="panel.css">
+    <link rel="stylesheet" href="responsive.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/deck.gl@9.4.2/dist.min.js"
+            integrity="sha384-oJyBrWbHADg6XmcHj3WGQzUa7uBMe9iAcQAUngbIjH/RrtPGtAkvid7x/cRga7fk"
+            crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"
+            integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67"
+            crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"
+            integrity="sha384-DT0Ls0mO7JmjTnT+oBuMhEJzYJO1zUqzuuMXNdnOmOQRIpN2BgSjvBV/j50NngIT"
+            crossorigin="anonymous"></script>
+    <script defer src="places.js"></script>
+    <script defer src="csv.js"></script>
+    <script defer src="rates.js"></script>
+    <script defer src="map.js"></script>
+    <script defer src="layout.js"></script>
+    <script defer src="markers.js"></script>
+    <script defer src="chart.js"></script>
+    <script defer src="panel.js"></script>
+    <script defer src="controls.js"></script>
+    <script defer src="main.js"></script>
+</head>
+<body>
+    <canvas id="map" aria-label="名目実効為替レートの世界地図" data-en-label="World map of nominal effective exchange rates"></canvas>
+    <div id="atmosphere" aria-hidden="true"></div>
+    <canvas id="symbols" aria-hidden="true"></canvas>
+
+    <!-- 1-為替レートの種類、基準通貨、基準年 -->
+    <header hidden>
+        <div id="brand">
+            <svg aria-hidden="true" viewBox="0 0 40 40">
+                <g transform="rotate(-25 20 20)">
+                    <circle cx="20" cy="20" r="16.8"/>
+                    <ellipse cx="20" cy="20" rx="8" ry="16.8"/>
+                    <path d="M3.2 20h33.6M6 10.7q14 5 28 0M6 29.3q14-5 28 0"/>
+                </g>
+            </svg>
+            <div>
+                <div id="heading">
+                    <h1 data-en="Exchange Rates">世界の為替</h1>
+                    <button id="sources_button" popovertarget="sources"
+                            aria-label="データの出典" data-en-label="Data sources">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 11v5M12 7.8v.4"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="subtitle"></div>
+            </div>
+        </div>
+        <div id="measure" hidden></div>
+        <div id="note"></div>
+        <button id="restore" data-en="Switch to USD" hidden>米ドルに切り替える</button>
+        <button id="locate" hidden></button>
+
+        <div id="options">
+            <div id="mode" class="panel tabs" role="group" aria-label="為替レートの種類" data-en-label="Rate type">
+                <button id="effective" aria-pressed="true" data-en="Effective">実効為替</button>
+                <button id="pair" aria-pressed="false" data-en="Bilateral">通貨ペア</button>
+            </div>
+            <div id="basket" class="panel tabs" role="group" aria-label="対象通貨の範囲" data-en-label="Currency basket">
+                <button id="broad" aria-label="広義" data-en-label="Broad" aria-pressed="true">
+                    <b data-en="Broad">広義</b><span></span>
+                </button>
+                <button id="narrow" aria-label="狭義" data-en-label="Narrow" aria-pressed="false">
+                    <b data-en="Narrow">狭義</b><span></span>
+                </button>
+            </div>
+            <label id="unit_box" class="panel" hidden>
+                <span data-en="Base currency">基準通貨</span>
+                <b id="unit_code">USD</b>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                <select id="unit" aria-label="基準通貨" data-en-label="Base currency"></select>
+            </label>
+            <label id="base_box" class="panel">
+                <span data-en="Base year">基準年</span>
+                <select id="base" aria-label="基準年" data-en-label="Base year"></select>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </label>
+        </div>
+        <div id="guidekey">
+            <span id="guide_base"></span>
+            <i></i>
+            <span id="guide_period">
+                <svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 10 6 5 11 7 18 1"/></svg>
+                <span id="guide_dates"></span>
+            </span>
+        </div>
+        <div id="views">
+            <label id="jump_box" class="panel">
+                <select id="jump" aria-label="移動先の地域" data-en-label="Go to region">
+                    <option value="" selected disabled data-en="Go to region">地域へ移動</option>
+                    <option value="north_america" data-en="North America">北米</option>
+                    <option value="south_america" data-en="South America">南米</option>
+                    <option value="europe" data-en="Europe">ヨーロッパ</option>
+                    <option value="africa" data-en="Africa">アフリカ</option>
+                    <option value="asia" data-en="Asia">アジア</option>
+                    <option value="oceania" data-en="Oceania">オセアニア</option>
+                </select>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </label>
+        </div>
+    </header>
+
+    <!-- 2-選択した通貨 -->
+    <aside id="info" class="panel" aria-labelledby="currency_title currency" hidden>
+        <div id="name">
+            <b id="currency_title"></b>
+            <span id="currency"></span>
+            <span id="date"></span>
+            <button id="close_info" class="close" aria-label="詳細を閉じる" data-en-label="Close details">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+        <div id="per" hidden></div>
+        <div id="quote">
+            <strong id="value" aria-live="polite"></strong>
+            <div id="compare" hidden>
+                <span id="baseline"></span>
+                <b id="delta"></b>
+            </div>
+        </div>
+        <div id="detail"></div>
+
+        <div id="trend" hidden>
+            <div id="period" role="group" aria-label="グラフの期間" data-en-label="Chart period" hidden>
+                <button id="between" aria-pressed="true" data-en="Comparison period">比較期間</button>
+                <button id="all_time" aria-pressed="false" data-en="All time">全期間</button>
+            </div>
+            <div id="caption">
+                <span id="quantity"></span>
+                <span id="range"></span>
+            </div>
+            <div id="plot">
+                <div id="y_axis" aria-hidden="true"></div>
+                <div id="chart" role="slider" tabindex="0" aria-valuemin="0"
+                     aria-label="月別の推移（全期間）" data-en-label="Monthly trend, full history"
+                     aria-describedby="caption">
+                    <div id="x_axis" aria-hidden="true"></div>
+                    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+                                <stop stop-color="currentColor" stop-opacity="0.16"/>
+                                <stop offset="1" stop-color="currentColor" stop-opacity="0.015"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="grid"/>
+                        <path id="level_100"/>
+                        <path id="fill" fill="url(#shade)"/>
+                        <path id="line"/>
+                    </svg>
+                    <div id="guide" aria-hidden="true"><span id="dot"></span></div>
+                    <span id="readout" hidden></span>
+                </div>
+            </div>
+            <div id="extremes">
+                <div>
+                    <span data-en="High">最高値</span><b id="high"></b>
+                    <small id="high_date"></small>
+                </div>
+                <div>
+                    <span data-en="Low">最低値</span><b id="low"></b>
+                    <small id="low_date"></small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 3-通貨ランキング -->
+    <aside id="ranking" class="panel" aria-labelledby="rank_title" hidden>
+        <div id="rank_head">
+            <h2 id="rank_title" data-en="Currency rankings">通貨ランキング</h2>
+            <span id="rank_date"></span>
+            <button id="close_ranking" class="close" aria-label="ランキングを閉じる" data-en-label="Close rankings">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+        <div id="rank_meta">
+            <span id="rank_note"></span>
+            <span id="rank_count"></span>
+        </div>
+        <div id="rank_tools">
+            <span id="rank_period"></span>
+            <button id="order">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>
+                <span id="direction"></span>
+            </button>
+        </div>
+        <div id="rank_list"></div>
+        <p id="rank_empty" role="status" hidden></p>
+    </aside>
+
+    <!-- 4-表示年月と拡大縮小 -->
+    <footer hidden>
+        <button id="open_ranking" class="panel" aria-controls="ranking" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9h5v10M9 19V4h6v15M15 19v-7h5v7M3 19h18"/></svg>
+            <span data-en="Rankings">ランキング</span>
+        </button>
+        <div id="panel" class="panel">
+            <div id="calendar">
+                <button id="prev" aria-label="前の月" data-en-label="Previous month">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+                </button>
+                <select id="year" aria-label="表示年" data-en-label="Year"></select>
+                <label>
+                    <select id="month" aria-label="表示月" data-en-label="Month"></select>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+                <button id="next" aria-label="次の月" data-en-label="Next month">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+            </div>
+            <input id="time" type="range" min="0" step="1" aria-label="表示年月" data-en-label="Month and year">
+            <div id="zoom">
+                <button id="minus" aria-label="縮小" data-en-label="Zoom out">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+                </button>
+                <input id="scale" type="range" min="1" max="3" step="0.01" value="2" aria-label="地図の拡大・縮小" data-en-label="Map zoom">
+                <button id="plus" aria-label="拡大" data-en-label="Zoom in">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 5-読み込み -->
+    <section id="loading" lang="en">
+        <h2>World Exchange Rates</h2>
+        <p id="message">Loading the map…</p>
+        <div id="meter">
+            <progress id="progress" max="100" value="0" aria-labelledby="message"></progress>
+            <span id="percent" aria-hidden="true">0%</span>
+        </div>
+    </section>
+
+    <!-- 6-表示言語 -->
+    <div id="language" hidden class="panel tabs" role="group" aria-label="表示言語" data-en-label="Language">
+        <button id="ja" lang="ja" aria-pressed="true">日本語</button>
+        <button id="en" lang="en" aria-pressed="false">English</button>
+    </div>
+
+    <!-- 7-データの出典 -->
+    <section id="sources" popover aria-labelledby="sources_title">
+        <div id="sources_head">
+            <h2 id="sources_title" data-en="Data sources">データの出典</h2>
+            <button class="close" popovertarget="sources" popovertargetaction="hide"
+                    aria-label="出典を閉じる" data-en-label="Close sources">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+        <h3 data-en="Exchange rates">為替統計</h3>
+        <p data-en="Bank for International Settlements (BIS)">国際決済銀行（BIS）</p>
+        <p data-en="The Japanese translation is not an official BIS translation.">日本語表記はBISの公式訳ではありません。</p>
+
+        <h3 data-en="Elevation data (modified)">標高データ（加工済み）</h3>
+        <p>NOAA NGDC · <a href="https://erddap.marine.ie/erddap/info/etopo180/index.html"
+              target="_blank" rel="noopener">ETOPO1</a> ·
+           <a href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank" rel="noopener">CC BY 4.0</a></p>
+    </section>
+</body>
+</html>

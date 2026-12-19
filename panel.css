@@ -1,0 +1,270 @@
+/*
+ブラウザで全部処理してるからコード丸ごとコピペできるけど、
+パクったりしたら、おこおこぷんぷんまるだよ！！！
+*/
+
+/* 1-通貨名と詳細 */
+#info, #ranking {
+    position: fixed;
+    width: min(338px, 100vw - 28px);
+    padding: 15px 19px 16px;
+    border-radius: 20px;
+    background: rgba(248, 250, 250, 0.95);
+    box-shadow: 0 12px 38px #122b431c, 0 2px 8px #1834500d;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    animation: appear 140ms ease-out;
+}
+
+#info {
+    width: min(492px, 100vw - 28px);
+    padding: 19px 24px 21px;
+}
+
+#info, #trend { display: flex; flex-direction: column; }
+#info > :not(#trend), #trend > :not(#plot) { flex: none; }
+#trend { min-height: 0; }
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#name, #quote, #rank_head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin-right: -6px;
+    flex: none;
+    color: var(--sub);
+}
+
+.close svg { width: 17px; height: 17px; }
+.close:hover, #order:hover, #rank_list button:hover { background: #294b6510; }
+#currency_title, #rank_title { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: 0.01em; }
+#currency_title { font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+html:lang(en) #currency_title { letter-spacing: 0; }
+#currency { color: var(--sub); font-weight: 600; font-size: 12px; letter-spacing: 0.045em; }
+#date, #rank_date { margin-left: auto; white-space: nowrap; }
+#date, #rank_date, #detail, #per, #rank_meta { font-size: 12px; color: var(--sub); }
+#detail:not(:empty) { margin-top: 4px; }
+#per { margin-top: 5px; }
+#quote { margin-top: 6px; flex-wrap: wrap; gap: 3px 6px; }
+#value { font-size: 38px; font-weight: 480; letter-spacing: -0.038em; line-height: 1.15; }
+#info.pair #quote { margin-top: 2px; }
+#info.pair #value { font-size: 33px; }
+#info.pair #value.small { font-size: 26px; }
+#quote #currency { align-self: end; margin-bottom: 4px; }
+
+#compare {
+    margin-left: auto;
+    text-align: right;
+    font-size: 11px;
+    color: var(--sub);
+    line-height: 1.45;
+}
+
+#baseline { white-space: nowrap; }
+#delta { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+#info:not(.pair) #delta { display: block; font-size: 16px; }
+#info .rise, #ranking .rise { color: #047c71; }
+#info .fall, #ranking .fall { color: #b14c3b; }
+
+/* 2-最高値と最低値 */
+#extremes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+    color: var(--sub);
+    font-size: 12px;
+}
+
+#extremes div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 9px;
+    padding-right: 8px;
+}
+#extremes div + div { padding: 0 0 0 15px; border-left: 1px solid var(--line); }
+#extremes b { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+#extremes small { width: 100%; font-size: 12px; }
+
+/* 3-期間と折れ線 */
+#period {
+    display: flex;
+    align-items: stretch;
+    margin-top: 12px;
+    background: #284d6410;
+    border-radius: 10px;
+    padding: 3px;
+    font-size: 12px;
+    color: var(--sub);
+}
+#period button { flex: 1; min-height: 30px; border-radius: 8px; }
+#period button:hover { color: var(--teal); }
+#period [aria-pressed="true"] {
+    color: var(--ink);
+    background: white;
+    box-shadow: 0 1px 4px #1a3e5421;
+    font-weight: 600;
+}
+
+#level_100 { vector-effect: non-scaling-stroke; stroke: #37586e91; stroke-width: 1; stroke-dasharray: 4 3; }
+
+#caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--sub);
+}
+#quantity { font-weight: 600; }
+#range { margin-left: auto; white-space: nowrap; }
+
+#plot {
+    box-sizing: content-box;
+    height: 164px;
+    min-height: 96px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 11px;
+    padding: 18px 17px 26px 0;
+    color: var(--sub);
+    font-size: 12px;
+}
+#y_axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+    line-height: 0;
+}
+#y_axis span:only-child { margin-block: auto; }
+
+#chart {
+    position: relative;
+    min-height: 0;
+    color: var(--teal);
+    cursor: crosshair;
+    user-select: none;
+    touch-action: pan-y;
+    border-radius: 4px;
+}
+#x_axis, #guide { position: absolute; inset: 0; pointer-events: none; }
+#x_axis span {
+    position: absolute;
+    height: 100%;
+    transform: translateX(-50%);
+    color: var(--sub);
+}
+#x_axis span::before {
+    content: "";
+    display: block;
+    width: 0;
+    height: 100%;
+    margin: 0 auto 8px;
+    border-left: 1px solid #294b6514;
+}
+#chart svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+#grid { vector-effect: non-scaling-stroke; stroke: #294b6533; stroke-width: 1; stroke-dasharray: 2 4; }
+#fill { stroke: none; }
+#line { stroke-width: 2; vector-effect: non-scaling-stroke; }
+#guide { width: 0; border-left: 1px dashed #244b63a1; }
+#chart.active #guide { border-left-style: solid; }
+#dot {
+    position: absolute;
+    left: -0.5px;
+    width: 10px;
+    height: 10px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid #f8fafa;
+    background: var(--navy);
+}
+#readout {
+    position: absolute;
+    top: 2px;
+    background: var(--navy);
+    color: white;
+    pointer-events: none;
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+#readout.below { top: auto; bottom: 2px; }
+
+/* 4-通貨ランキング */
+#open_ranking {
+    position: fixed;
+    bottom: 43px;
+    left: 26px;
+    height: 44px;
+    gap: 8px;
+    padding: 0 17px;
+    font-size: 13px;
+    font-weight: 600;
+}
+#open_ranking svg { color: var(--teal); width: 18px; height: 18px; }
+#open_ranking:hover { background: #f8fbfa; }
+#open_ranking[aria-expanded="true"] { background: var(--navy); color: white; }
+#open_ranking[aria-expanded="true"] svg { color: #aadfd8; }
+#ranking { display: flex; flex-direction: column; padding-bottom: 9px; }
+#rank_meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin: 4px 0 12px;
+    line-height: 1.45;
+}
+#rank_count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#rank_tools {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 5px;
+}
+#rank_period { flex: 1; color: var(--sub); font-size: 12px; font-weight: 600; }
+#order { min-height: 31px; font-size: 12px; gap: 4px; padding: 0 7px; border-radius: 8px; white-space: nowrap; }
+#order svg { width: 17px; }
+#order.reverse svg { transform: scaleY(-1); }
+#rank_list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #28536b40 transparent;
+    max-height: 440px;
+    min-height: 47px;
+}
+#rank_list button {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 5px 6px 0;
+    display: grid;
+    grid-template-columns: 27px 36px 1fr auto;
+    text-align: left;
+    gap: 5px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+}
+#rank_list button:focus-visible { outline-offset: -2px; }
+#rank_list b { font-weight: 600; }
+#rank_list span { font-size: 12px; color: var(--sub); overflow-wrap: anywhere; }
+#rank_list span:first-child { text-align: center; }
+#rank_empty { margin: 9px 0; font-size: 13px; color: var(--sub); }
