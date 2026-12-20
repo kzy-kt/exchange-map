@@ -54,8 +54,9 @@ function set_language(lang) {
     document.documentElement.lang = lang;
     for (const code of ["ja", "en"]) get(code).setAttribute("aria-pressed", lang === code);
     for (const el of document.querySelectorAll("[data-en]")) {
-        el.dataset.ja ??= el.textContent;
-        el.textContent = tr(el.dataset.ja, el.dataset.en);
+        const key = el.tagName === "META" ? "content" : "textContent";
+        el.dataset.ja ??= el[key];
+        el[key] = tr(el.dataset.ja, el.dataset.en);
     }
     for (const el of document.querySelectorAll("[data-en-label]")) {
         el.dataset.jaLabel ??= el.getAttribute("aria-label");
