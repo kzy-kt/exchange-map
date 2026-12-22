@@ -344,45 +344,97 @@ function _move_map(dx, dy) {
 }
 
 function set_drag(canvas) {
-    let start, x, y, drag;
-    canvas.onpointerleave = () => hover(null);
-    canvas.onpointerdown = event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        x = event.clientX;
-        y = event.clientY;
-        start = {x, y};
-        drag = false;
-        canvas.setPointerCapture(event.pointerId);
-    };
+    const points = new Map();
+    let start, tap, span, scale, frame = null;
 
-    canvas.onpointermove = event => {
-        if (!event.isPrimary) return;
-        const u = event.clientX;
-        const v = event.clientY;
-        if (!start || !canvas.hasPointerCapture(event.pointerId)) {
-            if (!event.buttons) hover(area_at(u, v));
+    function distance() {
+        const [a, b] = points.values();
+        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+
+    function begin() {
+        canvas.style.cursor = "grab";
+        if (points.size === 1) start = points.values().next().value;
+        if (points.size === 2) {
+            span = distance();
+            scale = Number(ui.slider.value);
+        }
+    }
+
+    function pinch() {
+        const d = distance();
+        if (!span) {
+            span = d;
             return;
         }
 
+        // 倍率の上下限と刻みは右下のスライダーに合わせる
+        const before = ui.slider.value;
+        ui.slider.value = scale * d / span;
+        if (frame !== null || ui.slider.value === before) return;
+
+        // 指ごとに届く移動をまとめて、1フレームに1回だけ描画する
+        frame = requestAnimationFrame(() => {
+            frame = null;
+            if (ui.slider.value !== before) resize();
+        });
+    }
+
+    canvas.onpointerleave = () => hover(null);
+
+    canvas.onpointerdown = event => {
+        if (event.button !== 0) return;
+
+        // マウスと指を同時に使っても、2本指として数えない
+        if (points.size && event.pointerType !== points.values().next().value.pointerType) return;
+
+        canvas.setPointerCapture(event.pointerId);
+        points.set(event.pointerId, event);
+        tap = points.size === 1;
+        begin();
+    };
+
+    canvas.onpointermove = event => {
+        const prev = points.get(event.pointerId);
+        const x = event.clientX;
+        const y = event.clientY;
+
+        if (!prev) {
+            if (!points.size && !event.buttons) hover(area_at(x, y));
+            return;
+        }
+
+        points.set(event.pointerId, event);
+
+        // 2本指は拡大縮小のみ
+        if (points.size === 2) return pinch();
+        if (points.size !== 1) return;
+
         // クリックしたときの小さなずれは移動に含めない
-        if (!drag && Math.hypot(u - start.x, v - start.y) < 5) return;
-        drag = true;
-        _move_map(u - x, v - y);
-        canvas.style.cursor = "grabbing";
-        x = u;
-        y = v;
-    };
+        const dx = x - (start || prev).clientX;
+        const dy = y - (start || prev).clientY;
+        if (start && Math.hypot(dx, dy) < 5) return;
 
-    canvas.onpointerup = event => {
-        if (!event.isPrimary || !start) return;
-        canvas.style.cursor = "grab";
         start = null;
+        tap = false;
+        _move_map(dx, dy);
+        canvas.style.cursor = "grabbing";
     };
-    canvas.onpointercancel = canvas.onpointerup;
 
-    // pointerupで詳細を開くと同じタップで期間ボタンも押される
+    function end(event) {
+        if (!points.delete(event.pointerId)) return;
+        if (event.type !== "pointerup") tap = false;
+        begin();
+    }
+
+    canvas.onpointerup = end;
+    canvas.onpointercancel = end;
+    canvas.onlostpointercapture = end;
+
+    // ピンチやドラッグの後に通貨の詳細を開かない
     canvas.onclick = event => {
-        if (drag || event.button !== 0) return;
+        if (!tap || points.size || event.button !== 0) return;
+        tap = false;
         select(area_at(event.clientX, event.clientY));
     };
 }
