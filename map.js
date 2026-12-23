@@ -6,13 +6,13 @@
 "use strict";
 
 // Natural Earthの海岸線、国境、主な湖（1億1000万分の1）
-const WORLD = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json";
-const LAKES = "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_lakes.geojson";
+const WORLD = "countries-110m.json";
+const LAKES = "ne_110m_lakes.geojson";
 const OCEAN = "#afc7d7";
 const LAND = "#e3e4de";
 
-// NOAA ETOPO1（Marine Institute）。緯度、経度ともに2.5度間隔
-const ELEVATION = "https://erddap.marine.ie/erddap/griddap/etopo180.nc?altitude%5B75:150:10725%5D%5B75:150:21525%5D";
+// NOAA ETOPO1。緯度、経度ともに2.5度間隔
+const ELEVATION = "etopo180.nc";
 const COLS = 128;
 const ROWS = 64;
 const RELIEF = 14;    // 山の陰影の強さ
